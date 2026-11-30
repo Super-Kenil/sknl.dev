@@ -1,5 +1,6 @@
 ---
 order: 3
+ownership: 'personal'
 title: 'paper pdf'
 description: 'Free browser-based PDF toolkit for merging, converting, compressing, and securing files'
 image: '../../assets/images/pdf.png'

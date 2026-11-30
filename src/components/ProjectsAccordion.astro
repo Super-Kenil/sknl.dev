@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import type { SvgComponent } from 'astro/types';
+
+const all = (await getCollection('project')).sort((a, b) => a.data.order - b.data.order);
+
+const groups = [
+  { key: 'personal', label: 'Personal' },
+  { key: 'work', label: 'Work' },
+] as const;
+
+const resolved = await Promise.all(
+  all.map(async ({ id, data }) => {
+    const isSvg = data.image.format === 'svg';
+    const preview = isSvg ? data.image.src : (await getImage({ src: data.image, width: 480 })).src;
+    return { id, ...data, preview, isSvg, Svg: data.image as unknown as SvgComponent };
+  }),
+);
+
+const sections = groups
+  .map((g) => ({ ...g, items: resolved.filter((p) => p.ownership === g.key) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<div id='projects-accordion' class='flex flex-col gap-3'>
+  <div role='tablist' class='tabs tabs-border' aria-label='Project type'>
+    {
+      sections.map((section, i) => (
+        <a
+          role='tab'
+          href={`#projects-${section.key}`}
+          class:list={['tab', { 'tab-active': i === 0 }]}
+          data-tab={section.key}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          {section.label}
+          <span class='badge badge-xs ml-2'>{section.items.length}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  {
+    sections.map((section, i) => (
+      <div
+        role='tabpanel'
+        data-panel={section.key}
+        class:list={['projects-scroll flex flex-col gap-2 overflow-y-auto pr-1', { hidden: i !== 0 }]}
+      >
+        {section.items.map((p) => (
+          <div class='collapse collapse-arrow bg-base-100 border border-base-300 shrink-0 project-item'>
+            <input type='radio' name={`projects-${section.key}`} aria-label={p.title} />
+            <div class='collapse-title font-medium project-title' data-preview={p.preview} data-alt={p.title}>
+              {p.title}
+            </div>
+            {p.isSvg && (
+              <template data-svg-preview>
+                <p.Svg class='w-full h-32' aria-hidden='true' />
+              </template>
+            )}
+            <div class='collapse-content text-sm'>
+              <p class='opacity-70'>{p.description}</p>
+              <div class='flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs'>
+                {p.url && (
+                  <a href={p.url} target='_blank' rel='noopener noreferrer' class='link link-hover inline-flex items-center gap-0.5'>
+                    Website <Icon name='lucide:arrow-up-right' size={12} />
+                  </a>
+                )}
+                {p.gitUrl && (
+                  <a href={p.gitUrl} target='_blank' rel='noopener noreferrer' class='link link-hover inline-flex items-center gap-0.5'>
+                    GitHub <Icon name='lucide:arrow-up-right' size={12} />
+                  </a>
+                )}
+                <a href={`/project/${p.id}`} class='link link-hover inline-flex items-center gap-0.5'>
+                  Details <Icon name='lucide:arrow-right' size={12} />
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<div
+  id='project-preview'
+  class='pointer-events-none fixed z-50 hidden w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl'
+  aria-hidden='true'
+>
+  <img id='project-preview-img' src='' alt='' class='w-full h-32 object-contain rounded' />
+  <div id='project-preview-svg' class='hidden w-full h-32 [&>svg]:w-full [&>svg]:h-full'></div>
+</div>
+
+<style>
+  .projects-scroll {
+    max-height: var(--peek-h, 15.5rem);
+    scrollbar-width: thin;
+  }
+</style>
+
+<script>
+  const root = document.getElementById('projects-accordion') as HTMLDivElement | null;
+  const preview = document.getElementById('project-preview') as HTMLDivElement | null;
+  const img = document.getElementById('project-preview-img') as HTMLImageElement | null;
+  const svgHolder = document.getElementById('project-preview-svg') as HTMLDivElement | null;
+
+  if (root) {
+    const tabs = root.querySelectorAll<HTMLAnchorElement>('[role="tab"]');
+    const panels = root.querySelectorAll<HTMLDivElement>('[role="tabpanel"]');
+
+    const applyPeek = () => {
+      const panel = Array.from(panels).find((p) => !p.classList.contains('hidden'));
+      const items = panel?.querySelectorAll<HTMLElement>('.project-item');
+      if (!panel || !items || items.length < 4) return;
+      const gap = parseFloat(getComputedStyle(panel).rowGap) || 0;
+      const first3 = Array.from(items)
+        .slice(0, 3)
+        .reduce((sum, el) => sum + el.offsetHeight + gap, 0);
+      const peek = items[3].offsetHeight * 0.5;
+      root.style.setProperty('--peek-h', `${Math.round(first3 + peek)}px`);
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = tab.dataset.tab;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('tab-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== key));
+        if (preview) preview.classList.add('hidden');
+      });
+    });
+
+    applyPeek();
+    window.addEventListener('resize', applyPeek);
+  }
+
+  const move = (e: MouseEvent) => {
+    if (!preview) return;
+    const w = preview.offsetWidth;
+    const h = preview.offsetHeight;
+    const x = Math.min(e.clientX + 16, window.innerWidth - w - 8);
+    const y = Math.min(e.clientY + 16, window.innerHeight - h - 8);
+    preview.style.left = `${Math.max(8, x)}px`;
+    preview.style.top = `${Math.max(8, y)}px`;
+  };
+
+  document.querySelectorAll<HTMLElement>('#projects-accordion .project-item').forEach((item) => {
+    const title = item.querySelector<HTMLElement>('.project-title');
+    if (!title) return;
+    const overTitle = (e: MouseEvent) => e.clientY <= title.getBoundingClientRect().bottom;
+    item.addEventListener('mousemove', (e) => {
+      if (!preview || !img) return;
+      if (!overTitle(e)) {
+        preview.classList.add('hidden');
+        return;
+      }
+      const tpl = item.querySelector<HTMLTemplateElement>('template[data-svg-preview]');
+      if (tpl && svgHolder) {
+        if (svgHolder.dataset.owner !== title.dataset.alt) {
+          svgHolder.replaceChildren(tpl.content.cloneNode(true));
+          svgHolder.dataset.owner = title.dataset.alt ?? '';
+        }
+        img.classList.add('hidden');
+        svgHolder.classList.remove('hidden');
+      } else {
+        svgHolder?.classList.add('hidden');
+        img.classList.remove('hidden');
+        const src = title.dataset.preview ?? '';
+        if (img.getAttribute('src') !== src) {
+          img.src = src;
+          img.alt = title.dataset.alt ?? '';
+        }
+      }
+      preview.classList.remove('hidden');
+      move(e);
+    });
+    item.addEventListener('mouseleave', () => preview?.classList.add('hidden'));
+  });
+</script>

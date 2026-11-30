@@ -1,5 +1,6 @@
 ---
 order: 7
+ownership: 'personal'
 title: 'super-detype'
 description: 'Strips out TS definitions and syntax from your WHOLE project'
 image: '../../assets/images/npm.png'

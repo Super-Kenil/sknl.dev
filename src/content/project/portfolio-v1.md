@@ -1,5 +1,6 @@
 ---
 order: 13
+ownership: 'personal'
 title: 'Portfolio v1'
 description: 'The first version of my developer portfolio'
 image: '../../assets/images/portfolio-v1.png'

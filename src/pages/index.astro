@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CenteredLayout from '../layouts/CenteredLayout.astro';
 import GitHubContributions from '../components/GitHubContributions.astro';
 import ThemePicker from '../components/ThemePicker.astro';
+import ProjectsAccordion from '../components/ProjectsAccordion.astro';
 import { AUTHOR_NAME, AUTHOR_NICKNAME, SITE_DESCRIPTION, SOCIAL_LINKS } from '../consts';
 
 const socialLinks = [
@@ -28,11 +29,13 @@ const socialLinks = [
         <p transition:animate="fade">Friendly Neighbourhood Nerd</p>
 
         <p class='text-sm opacity-75 mt-2' transition:animate="fade">
-          Full-stack developer from Gujarat, India. I build free browser tools, open-source developer utilities, and AI automation systems—open to engineering roles and freelance inquiries. Mostly posting on <a href={SOCIAL_LINKS.twitter} target='_blank' rel='noopener noreferrer' class='link'>X (Twitter)</a>.
+          Full Stack Engineer from Gujarat, India. I build AI automation systems, AI backed applications, web-games, and open-source projects in my spare time, and - Mostly posting on <a href={SOCIAL_LINKS.twitter} target='_blank' rel='noopener noreferrer' class='link'>𝕏 (Twitter)</a>.
         </p>
 
         <div class='divider invisible'></div>
 
+        <div class='flex flex-col lg:flex-row lg:items-start gap-8'>
+        <div class='shrink-0'>
         <div class='overflow-x-auto w-xs max-w-dvw'>
           <ul class='list rounded-box space-y-4'>
             <li class='group'>
@@ -78,10 +81,16 @@ const socialLinks = [
           <a href='/Kenil-Sudani-Resume.pdf' target='_blank' rel='noopener noreferrer' class='btn btn-xs btn-outline'>Resume (PDF)</a>
           <a href={`mailto:${SOCIAL_LINKS.email}`} class='btn btn-xs btn-primary'>Contact</a>
         </div>
+        </div>
+
+        <div class='min-w-0 flex-1'>
+          <GitHubContributions />
+        </div>
+        </div>
 
         <div class='divider'></div>
 
-        <GitHubContributions />
+        <ProjectsAccordion />
 
         <div class='divider'></div>
 

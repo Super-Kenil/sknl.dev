@@ -8,20 +8,6 @@ html {
   scrollbar-color: oklch(var(--bc) / 0.2) transparent;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: oklch(var(--bc) / 0.2);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: oklch(var(--bc) / 0.4);
+:root {
+  scrollbar-color: color-mix(in oklch, currentColor 35%, #0000) #0000;
 }

@@ -1,5 +1,6 @@
 ---
 order: 6
+ownership: 'personal'
 title: 'Ray-Ban Meta Converter'
 description: 'Injects Meta Ray-Ban metadata into images for Instagram Spin View'
 image: '../../assets/images/metarayban.webp'

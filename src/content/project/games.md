@@ -1,5 +1,6 @@
 ---
 order: 2
+ownership: 'personal'
 title: 'OMG (One More Game)'
 description: 'Tiny browser games built with a focus on multiplayer, playable in a click'
 image: '../../assets/images/omg.svg'

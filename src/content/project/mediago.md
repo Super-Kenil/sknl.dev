@@ -1,5 +1,6 @@
 ---
 order: 4
+ownership: 'personal'
 title: 'MediaGo'
 description: 'Video and image converter with client-side AI background removal and mask editing'
 image: '../../assets/images/mediago.svg'

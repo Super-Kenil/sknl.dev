@@ -1,5 +1,6 @@
 ---
 order: 1
+ownership: 'personal'
 title: 'StyleX UI'
 description: 'Production-ready StyleX components, blocks, and templates'
 image: '../../assets/images/stylexui.png'

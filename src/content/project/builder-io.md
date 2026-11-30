@@ -1,5 +1,6 @@
 ---
 order: 5
+ownership: 'personal'
 title: 'Builder.io Velocity'
 description: 'Interactive clone of Builder.io AI launch event landing page'
 image: '../../assets/images/builder-io.png'

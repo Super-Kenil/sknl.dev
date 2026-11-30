@@ -1,5 +1,6 @@
 ---
 order: 8
+ownership: 'personal'
 title: 'Base64'
 description: 'Encodes and decodes base64 strings, keeps history'
 image: '../../assets/images/base64.png'

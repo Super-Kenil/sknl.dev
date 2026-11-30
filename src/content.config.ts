@@ -6,6 +6,7 @@ const project = defineCollection({
   schema: ({ image }: SchemaContext) =>
     z.object({
       order: z.number(),
+      ownership: z.enum(['personal', 'work']),
       title: z.string(),
       description: z.string(),
       image: image(),

@@ -32,7 +32,7 @@ export const ABOUT_FAQS = [
   },
   {
     question: 'Is Kenil Sudani available for hiring or freelance work?',
-    answer: `Yes. Kenil is open to full-time software engineering roles and freelance product or automation engagements. You can review his resume at ${SITE_URL}/Kenil-Sudani-Resume.pdf or contact him at ${SOCIAL_LINKS.email}.`,
+    answer: `Yes. Kenil is open to full-time software engineering roles and freelance product or automation engagements. You can review his resume at ${SITE_URL}/resume or contact him at ${SOCIAL_LINKS.email}.`,
   },
   {
     question: 'What tools and open-source products has Kenil Sudani built?',
